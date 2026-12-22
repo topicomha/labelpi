@@ -10,13 +10,20 @@ import os
 import re
 import shutil
 import subprocess
+import tarfile
 
 import pytest
 from conftest import ROOT
 
 DEPLOY = ROOT / "deploy"
-SCRIPTS = ["install.sh", "deploy.sh"]
-TEMPLATES = ["labelpi.service", "labelpi-deploy.service", "labelpi-deploy.timer", "labelpi.sudoers"]
+SCRIPTS = ["install.sh", "deploy.sh", "backup-hook.sh"]
+TEMPLATES = [
+    "labelpi.service",
+    "labelpi-deploy.service",
+    "labelpi-deploy.timer",
+    "labelpi.sudoers",
+    "backup-hook.sh",
+]
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
@@ -52,6 +59,29 @@ def test_install_script_installs_every_template():
     install = (DEPLOY / "install.sh").read_text(encoding="utf-8")
     for name in TEMPLATES:
         assert name in install, name
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_backup_hook_saves_the_config_folder(tmp_path):
+    app, out = tmp_path / "app", tmp_path / "out"
+    (app / "config" / "assets").mkdir(parents=True)
+    out.mkdir()
+    (app / "config" / "printers.toml").write_text("x")
+    (app / "config" / "settings.json").write_text("{}")
+    (app / "config" / "assets" / "a.png").write_bytes(b"png")
+    hook = tmp_path / "hook"
+    text = (DEPLOY / "backup-hook.sh").read_text(encoding="utf-8")
+    hook.write_text(text.replace("@DIR@", str(app)), encoding="utf-8")
+
+    env = {**os.environ, "BACKUP_OUT_DIR": str(out)}
+    subprocess.run(["bash", str(hook)], env=env, check=True)
+    with tarfile.open(out / "labelpi-config.tar.gz") as saved:
+        names = set(saved.getnames())
+    assert {"config/printers.toml", "config/settings.json", "config/assets/a.png"} <= names
+
+    # Nothing to save is a failure, not an empty backup.
+    (app / "config" / "printers.toml").unlink()
+    assert subprocess.run(["bash", str(hook)], env=env).returncode != 0
 
 
 def test_deploy_script_restarts_exactly_what_sudoers_allows():
