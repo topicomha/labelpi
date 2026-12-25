@@ -7,6 +7,9 @@
 # such backup on the Pi, nothing runs it and it does no harm.
 #
 #   sudo /etc/backup.d/labelpi --restore <folder>   puts a saved copy back
+#
+# The enabled service this speaks for, so that backup can name any it misses:
+# covers: labelpi.service
 set -euo pipefail
 
 DIR="@DIR@"
