@@ -80,6 +80,13 @@ install_template labelpi.service /etc/systemd/system/labelpi.service 644
 install_template labelpi-deploy.service /etc/systemd/system/labelpi-deploy.service 644
 install_template labelpi-deploy.timer /etc/systemd/system/labelpi-deploy.timer 644
 sudo systemctl daemon-reload
+
+step "Saying what a nightly backup should save"
+# Does nothing by itself: see deploy/backup-hook.sh.
+sudo mkdir -p /etc/backup.d
+install_template backup-hook.sh /etc/backup.d/labelpi 755
+
+step "Starting labelpi"
 sudo systemctl enable --now labelpi-deploy.timer
 sudo systemctl enable labelpi
 sudo systemctl restart labelpi

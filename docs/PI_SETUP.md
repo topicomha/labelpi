@@ -99,6 +99,23 @@ import and load its config), and restarts the service. If anything fails it
 goes back to the previous commit and skips that commit until a newer one
 arrives. Run it by hand to see what it does: `~/labelpi/deploy/deploy.sh`.
 
+## Backup
+
+What isn't in Git is one folder: `config/` (printer addresses, saved
+templates, uploaded pictures). `install.sh` puts a small script in
+`/etc/backup.d/labelpi` that saves it, for a nightly backup that runs the
+scripts in that folder. With no such backup on the Pi, nothing is saved. On a
+Pi set up before this existed, run `~/labelpi/deploy/install.sh` once more;
+auto-deploy doesn't do it.
+
+To put a saved copy back, set the Pi up as above, then:
+
+```bash
+sudo /etc/backup.d/labelpi --restore <folder holding labelpi-config.tar.gz>
+```
+
+The Brother has to be paired again.
+
 ## Troubleshooting
 
 | Symptom | Check |

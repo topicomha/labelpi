@@ -78,6 +78,7 @@ deploy/
   labelpi.service   # systemd unit for the web service
   labelpi-deploy.service / .timer  # runs deploy.sh every minute
   labelpi.sudoers   # allows the deploy user to restart the service only
+  backup-hook.sh    # what a nightly backup saves (config/), and how to restore it
 tests/
 tools/
   build_icon_index.py  # dev only: rebuilds labelpi/vendor/icons.json
